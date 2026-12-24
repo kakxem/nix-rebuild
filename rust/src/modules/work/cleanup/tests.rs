@@ -497,7 +497,7 @@ fn a_plain_cleanup_runs_the_stages_and_reports_a_failure() {
     let tools = crate::common::tool_paths::ToolPaths {
         nixos_rebuild: "unused".into(),
         home_manager: script("home-manager", "exit 0"),
-        nix_env: "unused".into(),
+        nix_env: script("nix-env", "exit 0"),
         nix_collect_garbage: script("nix-collect-garbage-ok", "exit 0"),
         impure: false,
         trust_flake_config: false,

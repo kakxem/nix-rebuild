@@ -2,6 +2,7 @@
 //! effects, and the engine that prunes generations and collects garbage.
 
 pub mod engine;
+mod profile;
 mod state;
 mod view;
 

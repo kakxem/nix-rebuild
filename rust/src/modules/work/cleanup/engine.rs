@@ -125,13 +125,43 @@ fn execute(
     keep: usize,
 ) -> anyhow::Result<()> {
     match scope {
-        Scope::Home => prune_home(tools, report, control, keep),
+        Scope::Home => prune_user(tools, report, control, keep),
         Scope::System => prune_system(tools, report, control, keep),
         // An update activates both profiles, so its cleanup prunes both.
-        Scope::Both => prune_home(tools, report, control, keep)
+        Scope::Both => prune_user(tools, report, control, keep)
             .and_then(|_| prune_system(tools, report, control, keep)),
     }
     .and_then(|_| collect_garbage(tools, report, control))
+}
+
+fn prune_user(
+    tools: &ToolPaths,
+    report: &Report,
+    control: &CleanupControl,
+    keep: usize,
+) -> anyhow::Result<()> {
+    prune_home(tools, report, control, keep)?;
+    let Some(dir) = super::profile::profile_dir() else {
+        return Ok(());
+    };
+    let ids = super::profile::obsolete(&dir, keep)?;
+    if !ids.is_empty() {
+        report(&format!(
+            "cleanup: removing {} Nix user profile generations",
+            ids.len()
+        ));
+        let mut remove = Command::new(&tools.nix_env);
+        remove
+            .arg("--profile")
+            .arg(dir.join("profile"))
+            .arg("--delete-generations")
+            .args(ids);
+        let output = run_streaming(&mut remove, control, report)?;
+        if !output.status.success() {
+            anyhow::bail!("user profile pruning failed{}", why(&output));
+        }
+    }
+    Ok(())
 }
 
 fn prune_home(

@@ -11,7 +11,7 @@ default, and a command-line flag wins over the file.
 | key | what it holds |
 |---|---|
 | `cleanup` | `ask`, `always` or `never`: pruning and garbage collection after a successful rebuild |
-| `keep_generations` | how many generations the prune keeps |
+| `keep_generations` | how many generations to keep per profile. Home cleanup also prunes the XDG Nix user profile when it contains only home-manager-path, skipping mixed and unknown generations and removing empty steps immediately before Home Manager installs |
 | `prune_logs` | whether the oldest recorded runs are dropped when a run finishes |
 | `keep_logs` | how many recorded runs stay |
 | `keep_locks` | how many saved lock files stay |
